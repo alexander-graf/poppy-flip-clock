@@ -101,6 +101,7 @@ exec ~/.local/share/poppy-flip-clock/poppy.py
 ./poppy.py --monitor DP-1               # auf diesem Monitor
 ./poppy.py --rechts 400 --oben 14       # Abstand vom Rand in Pixeln
 ./poppy.py --breite 500                 # kleiner, alles skaliert mit
+./poppy.py --hell 0.8                   # Gehäuse dunkler, Ziffern und Nadel bleiben hell
 ./poppy.py --ruhig                      # nur die Uhr bewegt sich
 ./poppy.py --bild x.png --zeit 17:12    # stattdessen ein Bild schreiben
 

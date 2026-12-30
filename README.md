@@ -101,6 +101,7 @@ exec ~/.local/share/poppy-flip-clock/poppy.py
 ./poppy.py --monitor DP-1               # on this monitor
 ./poppy.py --right 400 --top 14         # distance from the edges in px
 ./poppy.py --width 500                  # smaller; everything scales
+./poppy.py --brightness 0.8             # dim the case; digits and needle stay bright
 ./poppy.py --quiet                      # only the clock moves
 ./poppy.py --image x.png --time 17:12   # write a picture instead
 

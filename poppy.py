@@ -527,7 +527,8 @@ def karten_malen(c, k, alt, neu, s, phase):
 
 class Uhr:
     """Zeichnet alles; das Gehäuse liegt fertig als zwei Bilder vor."""
-    def __init__(self, breite, faktor=1):
+    def __init__(self, breite, faktor=1, hell=1):
+        self.hell = hell                                # Gehäuse und Tasten; Ziffern und Nadel bleiben
         self.s = breite / W
         self.p = self.s * faktor
         self.breite, self.hoehe = breite, math.ceil(H * self.s)
@@ -539,7 +540,16 @@ class Uhr:
         c = cairo.Context(f)
         c.scale(self.p, self.p)
         malen(c)
+        if malen is gehaeuse:
+            self.dimme(c)
         return f
+
+    def dimme(self, c):
+        if self.hell < 1:
+            c.set_operator(cairo.OPERATOR_ATOP)
+            c.set_source_rgba(0, 0, 0, 1 - self.hell)
+            c.paint()
+            c.set_operator(cairo.OPERATOR_OVER)
 
     def karte(self, zahl):
         if zahl not in self.bilder:
@@ -562,7 +572,11 @@ class Uhr:
         for k, a, n in zip(KARTEN, alt, neu):
             karten_malen(c, k, self.karte(a), self.karte(n), self.p * 2, 1 if a == n else phase)
         glimm(c, 357, 310, 26, .3)
+        c.push_group()
         tasten(c, teile)
+        self.dimme(c)
+        c.pop_group_to_source()
+        c.paint()
         nadel(c, teile["nadel"])
         c.restore()
         lege(self.oben)
@@ -744,7 +758,7 @@ def widget(o):
             z["fenster"] = None
         m = finde_monitor()
         if m:
-            z["uhr"] = Uhr(o.breite, m.get_scale_factor())
+            z["uhr"] = Uhr(o.breite, m.get_scale_factor(), o.hell)
             f = z["fenster"] = Gtk.Window()
             f.set_app_paintable(True)
             f.set_visual(f.get_screen().get_rgba_visual())
@@ -795,6 +809,7 @@ if __name__ == "__main__":
     a.add_argument("--rechts", "--right", type=int, default=RECHTS, help="Abstand rechts / right margin")
     a.add_argument("--oben", "--top", type=int, default=OBEN, help="Abstand oben / top margin")
     a.add_argument("--breite", "--width", type=int, default=BREITE, help="Breite / width in px")
+    a.add_argument("--hell", "--brightness", type=float, default=1, help="Gehäuse dunkler / dim the case, 0..1")
     a.add_argument("--ruhig", "--quiet", action="store_true", help="nur die Uhr bewegt sich / only the clock moves")
     a.add_argument("--bild", "--image", help="PNG statt Fenster / write a PNG, no window")
     a.add_argument("--zeit", "--time", default="17:12", help="nur mit / only with --bild")
@@ -802,7 +817,7 @@ if __name__ == "__main__":
     a.add_argument("--phase", type=float, default=1, help="Klappvorgang / flip progress 0..1")
     o = a.parse_args()
     if o.bild:
-        u = Uhr(o.breite)
+        u = Uhr(o.breite, hell=o.hell)
         f = cairo.ImageSurface(cairo.FORMAT_ARGB32, u.breite, u.hoehe)
         c = cairo.Context(f)
         u.male(c, o.vorher.split(":"), o.zeit.split(":"), o.phase)
